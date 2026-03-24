@@ -184,9 +184,20 @@ export default function VistaMapa({ modo, setModo }: Props) {
         style={{ width: "100%", height: "100vh" }}
         onMouseMove={(e) => {
           if (!mapRef.current) return
-          const features = mapRef.current.queryRenderedFeatures(e.point, {
-            layers: zonas.map(z => `zona-fill-${z.id}`)
+
+          const map = mapRef.current.getMap()
+          if (!map) return
+
+          const layerIds = zonas
+            .map(z => `zona-fill-${z.id}`)
+            .filter(id => map.getLayer(id)) // 🔥 FIX
+
+          if (layerIds.length === 0) return
+
+          const features = map.queryRenderedFeatures(e.point, {
+            layers: layerIds
           })
+
           if (features.length > 0) {
             const f = features[0]
             setTooltipZona(f.properties?.nombre ?? "")
@@ -292,7 +303,12 @@ export default function VistaMapa({ modo, setModo }: Props) {
         )}
 
         {modo === "ver" && zonas.map((zona) => (
-          <Source key={zona.id} id={`zona-${zona.id}`} type="geojson" data={zona}>
+        <Source
+          key={`${zona.id}-${zona.properties?.color}`} // 🔥 FIX
+          id={`zona-${zona.id}`}
+          type="geojson"
+          data={zona}
+        >
             <Layer
               id={`zona-fill-${zona.id}`}
               type="fill"
@@ -315,7 +331,7 @@ export default function VistaMapa({ modo, setModo }: Props) {
         {zonaBusqueda && (
           <Source id="zona-busqueda" type="geojson" data={zonaBusqueda}>
             <Layer
-              id="zona-busqueda-line"
+            id="zona-busqueda-line"
               type="line"
               paint={{
                 "line-color": "#ff0000",
@@ -360,11 +376,11 @@ export default function VistaMapa({ modo, setModo }: Props) {
           (!zonaSeleccionada.properties?.id || typeof zonaSeleccionada.properties.id !== "number")
           ) {
             drawRef.current.delete(zonaSeleccionada.id as string)
-    }
+          }
 
-        setZonaSeleccionada(null)
-        setModalZonaOpen(false)
-      }}
+          setZonaSeleccionada(null)
+          setModalZonaOpen(false)
+        }}
         onGuardar={guardarCambios}
         modo={modoModalZona} 
       />

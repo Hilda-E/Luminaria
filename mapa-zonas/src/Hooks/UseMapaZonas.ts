@@ -150,6 +150,11 @@ export default function useMapaZonas({
               geojson: zonaFinal
             })
 
+            // 🔥 FIX: refrescar feature para aplicar nuevo color
+            const draw = drawRef.current
+            draw?.delete(zonaFinal.id as string)
+            draw?.add(zonaFinal)
+
           },
           () => {
 
