@@ -20,7 +20,7 @@ export function useBuscadorCP() {
 
   // Carga geojson
     useEffect(() => {
-    fetch("/Data/Veracruz.geojson")
+    fetch("/Data/Durango.geojson")
         .then(res => res.json())
         .then((data: FeatureCollection<Polygon, ZonaCPProperties>) => {
         setCpSinaloa(data)
@@ -29,7 +29,7 @@ export function useBuscadorCP() {
 
   // Carga colonias por CP
     useEffect(() => {
-    fetch("/Data/VeracruzC.json")
+    fetch("/Data/DurangoC.json")
         .then(res => res.json())
         .then((data: ZonasResponse) => {
         const mapa: Record<string, { colonias: string[], estado: string }> = {}
