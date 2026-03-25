@@ -6,12 +6,21 @@ export function useBuscadorCP() {
     const [query, setQuery] = useState("")
     const [resultados, setResultados] = useState<ZonaCP[]>([])
     const [cpSinaloa, setCpSinaloa] = useState<FeatureCollection<Polygon, ZonaCPProperties> | null>(null)
-    const [mapaColonias, setMapaColonias] = useState<Record<string, string[]>>({})
+    const [mapaColonias, setMapaColonias] = useState<Record<string, { colonias: string[], estado: string }>>({})
+    const [estadoGeneral, setEstadoGeneral] = useState("")
     const [selectedIndex, setSelectedIndex] = useState(0)
+
+    const normalizarEstado = (estado: string) => {
+        if (!estado) return ""
+        if (estado.includes("Veracruz")) return "Veracruz"
+        if (estado.includes("Michoacán")) return "Michoacán"
+        if (estado.includes("Coahuila")) return "Coahuila"
+        return estado
+    }
 
   // Carga geojson
     useEffect(() => {
-    fetch("/Data/sinaloa.geojson")
+    fetch("/Data/Veracruz.geojson")
         .then(res => res.json())
         .then((data: FeatureCollection<Polygon, ZonaCPProperties>) => {
         setCpSinaloa(data)
@@ -20,16 +29,32 @@ export function useBuscadorCP() {
 
   // Carga colonias por CP
     useEffect(() => {
-    fetch("/Data/Zonas.json")
+    fetch("/Data/VeracruzC.json")
         .then(res => res.json())
         .then((data: ZonasResponse) => {
-        const mapa: Record<string, string[]> = {}
+        const mapa: Record<string, { colonias: string[], estado: string }> = {}
+
+        let estadoDetectado = ""
+
         data.NewDataSet.table.forEach((z) => {
             const cp = String(z.d_codigo)
-            if (!mapa[cp]) mapa[cp] = []
-            mapa[cp].push(z.d_asenta)
+
+            if (!mapa[cp]) {
+                mapa[cp] = {
+                    colonias: [],
+                    estado: normalizarEstado(z.d_estado || "")
+                }
+            }
+
+            mapa[cp].colonias.push(z.d_asenta)
+
+            if (!estadoDetectado && z.d_estado) {
+                estadoDetectado = normalizarEstado(z.d_estado)
+            }
         })
+
         setMapaColonias(mapa)
+        setEstadoGeneral(estadoDetectado)
         })
     }, [])
 
@@ -46,8 +71,14 @@ export function useBuscadorCP() {
 
     cpSinaloa.features.forEach((f) => {
         const cp = String(f.properties.d_cp || "")
-        const colonias = mapaColonias[cp]?.join(" ").toLowerCase() || ""
-        if (cp.includes(busqueda) || colonias.includes(busqueda)) {
+
+        const dataCP = mapaColonias[cp]
+        const coloniasTexto = dataCP?.colonias.join(" ").toLowerCase() || ""
+        const estado = (dataCP?.estado || estadoGeneral).toLowerCase()
+
+        const textoBusqueda = `${cp} ${coloniasTexto} ${estado}`
+
+        if (textoBusqueda.includes(busqueda)) {
         if (!matchesMap.has(cp)) matchesMap.set(cp, f)
         }
     })
@@ -80,6 +111,7 @@ export function useBuscadorCP() {
     resultados,
     selectedIndex,
     mapaColonias,
+    estadoGeneral,
     cpSinaloa,
     handleChange,
     handleKeyDown,

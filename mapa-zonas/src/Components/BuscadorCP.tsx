@@ -8,6 +8,7 @@ export default function BuscadorCP({ onSelectZona, toggleSidebar, zonaActiva }: 
     resultados,
     selectedIndex,
     mapaColonias,
+    estadoGeneral,
     cpSinaloa,
     handleChange,
     handleKeyDown
@@ -70,7 +71,10 @@ export default function BuscadorCP({ onSelectZona, toggleSidebar, zonaActiva }: 
         <div className="mt-2 bg-white rounded-xl shadow-lg overflow-hidden">
           {resultados.map((f, i) => {
             const cp = String(f.properties.d_cp)
-            const colonias = mapaColonias[cp] || []
+
+            const dataCP = mapaColonias[cp]
+            const colonias = dataCP?.colonias || []
+            const estado = dataCP?.estado || estadoGeneral
 
             return (
               <div key={i} onClick={() => handleSelect(f)}
@@ -82,8 +86,12 @@ export default function BuscadorCP({ onSelectZona, toggleSidebar, zonaActiva }: 
                 </svg>
 
                 <div className="text-sm">
-                  <div className="font-medium">{cp} {colonias[0] || ""}</div>
-                  <div className="text-gray-500 text-xs">{colonias.slice(1, 3).join(", ")}</div>
+                  <div className="font-medium">
+                    {cp} {colonias.length > 0 ? colonias[0] : estado}
+                  </div>
+                  <div className="text-gray-500 text-xs">
+                    {colonias.length > 1 ? colonias.slice(1, 3).join(", ") : ""}
+                  </div>
                 </div>
               </div>
             )

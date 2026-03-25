@@ -10,6 +10,7 @@ export type ZonaCP = Feature<Polygon, ZonaCPProperties>
 export interface ZonaDataItem {
     d_codigo: number
     d_asenta: string
+    d_estado:string
 }
 
 export interface ZonasResponse {
