@@ -1,23 +1,22 @@
 import { useEffect } from "react";
 
-
 export function useClickOutside<T extends HTMLElement = HTMLElement>(
-  ref: React.RefObject<T | null>,  // <-- aceptar null
+    ref: React.RefObject<T | null>,
     callback: () => void,
-    active = true
+    enabled: boolean = true
 ) {
     useEffect(() => {
-    if (!active) return;
+    if (!enabled) return;
 
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClick = (event: MouseEvent) => {
         if (ref.current && !ref.current.contains(event.target as Node)) {
         callback();
         }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handleClick);
     return () => {
-        document.removeEventListener("mousedown", handleClickOutside);
+        document.removeEventListener("mousedown", handleClick);
     };
-    }, [ref, callback, active]);
+    }, [ref, callback, enabled]);
 }

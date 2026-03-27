@@ -12,8 +12,7 @@ export function useModalAsignarZona(
   const [ubicacionSeleccionada, setUbicacionSeleccionada] = useState<Ubicacion | null>(null)
   const [zonaSeleccionada, setZonaSeleccionada] = useState<number | null>(null)
 
-  // DRAG
-  const [position, setPosition] = useState({ x: 0, y: 0 })
+  const [position, setPosition] = useState(() => ({ x: 0, y: 0 }))
   const dragging = useRef(false)
   const offset = useRef({ x: 0, y: 0 })
 
@@ -48,16 +47,13 @@ export function useModalAsignarZona(
     }
   }, [])
 
-  // CARGA ZONAS 
   useEffect(() => {
     if (!open) return
 
     const cargar = async () => {
       try {
         const data = await obtenerZonas()
-
         setZonas(data as ZonaConGeometria[])
-
       } catch (error) {
         console.error("Error cargando zonas:", error)
       }
@@ -66,8 +62,10 @@ export function useModalAsignarZona(
     cargar()
   }, [open])
 
+
   const handleClose = (onClose: () => void) => {
     setUbicacionSeleccionada(null)
+    setPosition({ x: 0, y: 0 })
     setZonaSeleccionada(null)
     onHoverUbicacion?.(0)
     onClose()
@@ -76,6 +74,7 @@ export function useModalAsignarZona(
   const handleVolver = () => {
     setUbicacionSeleccionada(null)
     setZonaSeleccionada(null)
+    setPosition({ x: 0, y: 0 })
     onHoverUbicacion?.(0)
   }
 
@@ -86,6 +85,7 @@ export function useModalAsignarZona(
     zonaSeleccionada,
     setZonaSeleccionada,
     position,
+    setPosition,
     handleMouseDown,
     handleClose,
     handleVolver

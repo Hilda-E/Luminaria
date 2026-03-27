@@ -184,15 +184,21 @@ export default function useMapaZonas({
       setModalOpen(true)
     })
 
-    // UPDATE
+    //  FIX REAL: EDITAR AL MOVER VERTICES
     map.on("draw.update", (e: DrawEvent) => {
 
       const feature = e.features[0] as ZonaGeoJSON
+
+      // GUARDAR ESTADO ANTERIOR PARA CANCELAR
+      zonaAnterior = JSON.parse(JSON.stringify(feature))
 
       setZonaSeleccionada(feature)
 
       setNombre(feature.properties?.nombre ?? "")
       setColor(feature.properties?.color ?? "#0080ff")
+
+      setModoModalZona("editar")   // 👈 CLAVE
+      setModalOpen(true)           // 👈 CLAVE
     })
 
     //  ELIMINAR

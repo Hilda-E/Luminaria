@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDrag } from "../Hooks/UseModalZona";
+import { useMovimiento } from "../Hooks/UseMoverModal";
 import type { Props } from "../Types/ModalZona.type";
 
 export default function ModalZona({
@@ -12,31 +12,27 @@ export default function ModalZona({
     onGuardar,
     modo
 }: Props) {
-
-    const { pos, handleMouseDown, handleMouseMove, handleMouseUp } = useDrag();
-
+    const { pos, handleMouseDown, handleMouseMove, handleMouseUp } = useMovimiento();
     const [error, setError] = useState("");
 
-    // Limpiar error al cerrar
     const handleClose = () => {
     setError("");
     onClose();
-};
+    };
 
     const handleGuardar = () => {
-        if (!nombre.trim()) {
-            setError("El nombre es obligatorio");
-            return;
-        }
+    if (!nombre.trim()) {
+        setError("El nombre es obligatorio");
+        return;
+    }
+    setError("");
+    onGuardar();
+    };
 
-        setError("");
-        onGuardar();
-        };
+    if (!open) return null;
 
-        if (!open) return null;
-
-        return (
-        <div
+    return (
+    <div
         className="fixed inset-0 flex items-center justify-center z-50"
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -46,8 +42,8 @@ export default function ModalZona({
         style={{ transform: `translate(${pos.x}px,${pos.y}px)` }}
         >
         <h2
-        className="text-2xl font-bold mb-4 text-blue-900 cursor-pointer"
-        onMouseDown={handleMouseDown}
+            className="text-2xl font-bold mb-4 text-blue-900 cursor-pointer"
+            onMouseDown={handleMouseDown}
         >
             {modo === "crear" ? "Crear zona" : "Editar zona"}
         </h2>
@@ -56,15 +52,15 @@ export default function ModalZona({
         <input
             value={nombre}
             onChange={(e) => {
-                onChangeNombre(e.target.value);
-                if (error) setError("");
+            onChangeNombre(e.target.value);
+            if (error) setError("");
             }}
             className="border w-full p-2 text-xl"
         />
 
         {error && (
             <p className="text-red-600 text-sm mt-1 mb-2">
-                {error}
+            {error}
             </p>
         )}
 
@@ -78,7 +74,7 @@ export default function ModalZona({
 
         <div className="flex justify-end gap-2">
             <button
-onClick={handleClose}
+            onClick={handleClose}
             className="px-3 py-1 bg-gray-300 hover:bg-gray-200 rounded text-lg"
             >
             Cancelar

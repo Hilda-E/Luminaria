@@ -1,65 +1,49 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import Map, { Marker, Source, Layer } from "react-map-gl/mapbox"
 import type {
-  MapRef,
-  ViewStateChangeEvent,
-  MapMouseEvent
+  ViewStateChangeEvent
 } from "react-map-gl/mapbox"
 
-import { useRef, useState } from "react"
 import Sidebar from "./Sidebar"
-import MapboxDraw from "@mapbox/mapbox-gl-draw"
-
 import ModalZona from "./ModalZona"
 import ModalUbicacion from "./ModalUbicacion"
 import ModalUbicacionAcciones from "./ModalUbicacionAcciones"
 import BuscadorCP from "./BuscadorCP"
 import ConfirmModal from "./ConfirmModal"
 import DeleteModal from "./DeleteModal"
-
-/* NUEVO */
+import type { ZonaGeoJSON } from "../Types/Zona.type"
 import ModalAsignarZona from "./ModalAsignarZona"
+import ModalCPInfo from "./ModalCP"
 
 import lampActive from "../Recourses/lamp-active.png"
 import lampInactive from "../Recourses/lamp-inactive.png"
 
-import useMapaZonas from "../Hooks/UseMapaZonas"
-import useMapaUbicaciones from "../Hooks/UseMapaUbicaciones"
-
-/*  HOOKS SEPARADOS */
-import { useZonasVistaMapa } from "../Hooks/useZonasVistaMapa"
-import { guardarCambiosZona } from "../Hooks/useGuardarZona"
-import { useMapEffects } from "../Hooks/useMapEffects"
-import { buscarZona, asignarZona } from "../Hooks/useAsignacionZona"
-
-import type { ZonaCPProperties } from "../Types/Buscador.type"
-import type { FeatureCollection, Polygon } from "geojson"
+import { useVistaMapa } from "../Hooks/UseVistaMapa"
 import type { Props } from "../Types/VistaMapa.Type"
 
-export default function VistaMapa({ modo, setModo }: Props) {
+export default function VistaMapa(props: Props) {
 
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const mapRef = useRef<MapRef | null>(null)
-  const drawRef = useRef<MapboxDraw | null>(null)
-
-  const [mapLoaded, setMapLoaded] = useState(false)
-
-  const [viewState, setViewState] = useState({
-    longitude: -106.4200,
-    latitude: 23.2006,
-    zoom: 15
-  })
-
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
-
-  const [accionConfirm, setAccionConfirm] = useState<(() => void) | null>(null)
-  const [accionCancel, setAccionCancel] = useState<(() => void) | null>(null)
-
-  /* 🔥 NUEVO */
-  const [modoModalZona, setModoModalZona] = useState<"crear" | "editar">("crear")
-
-  /* 🔥 ZONAS */
   const {
+    modo,
+    setModo,
+    sidebarOpen,
+    setSidebarOpen,
+    mapRef,
+    drawRef,
+    mapLoaded,
+    setMapLoaded,
+    viewState,
+    setViewState,
+    confirmOpen,
+    setConfirmOpen,
+    deleteOpen,
+    setDeleteOpen,
+    accionConfirm,
+    setAccionConfirm,
+    accionCancel,
+    setAccionCancel,
+    modoModalZona,
+    setModoModalZona,
     zonas,
     modalZonaOpen,
     setModalZonaOpen,
@@ -68,59 +52,22 @@ export default function VistaMapa({ modo, setModo }: Props) {
     nombre,
     setNombre,
     color,
-    setColor
-  } = useZonasVistaMapa(modo)
-
-  /* TOOLTIP */
-  const [tooltipZona, setTooltipZona] = useState<string | null>(null)
-  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null)
-
-  /* ASIGNACION */
-  const [modalAsignarOpen, setModalAsignarOpen] = useState(false)
-  const [ubicacionActivaMapa, setUbicacionActivaMapa] = useState<number | null>(null)
-
-  const isDraggingRef = useRef(false)
-
-  const { initDraw } = useMapaZonas({
-    mapRef,
-    drawRef,
-    setZonaSeleccionada,
-    setNombre,
     setColor,
-    setModalOpen: setModalZonaOpen,
-    setModoModalZona, 
-
-    onConfirm: (ok, cancel) => {
-      setConfirmOpen(true)
-
-      setAccionConfirm(() => () => {
-        ok()
-        setConfirmOpen(false)
-      })
-
-      setAccionCancel(() => () => {
-        cancel()
-        setConfirmOpen(false)
-      })
-    },
-
-    onDeleteConfirm: (ok, cancel) => {
-      setDeleteOpen(true)
-
-      setAccionConfirm(() => () => {
-        ok()
-        setDeleteOpen(false)
-      })
-
-      setAccionCancel(() => () => {
-        cancel()
-        setDeleteOpen(false)
-      })
-    }
-  })
-
-  /*  UBICACIONES */
-  const {
+    tooltipZona,
+    setTooltipZona,
+    tooltipPos,
+    setTooltipPos,
+    modalAsignarOpen,
+    setModalAsignarOpen,
+    ubicacionActivaMapa,
+    setUbicacionActivaMapa,
+    modalCPInfoOpen,
+    setModalCPInfoOpen,
+    crearZonaDesdeCP,
+    setCrearZonaDesdeCP,
+    isDraggingRef,
+    mapaColonias,
+    estadoGeneral,
     ubicaciones,
     ubicacionSeleccionada,
     setUbicacionSeleccionada,
@@ -133,43 +80,15 @@ export default function VistaMapa({ modo, setModo }: Props) {
     crearProvisional,
     guardarUbicacion,
     moverUbicacion,
-    eliminarUbicacionLocal
-  } = useMapaUbicaciones()
-
-  const handleMapClick = (event: MapMouseEvent) => {
-    if (modo !== "crearUbicacion") return
-    crearProvisional(event.lngLat.lat, event.lngLat.lng)
-  }
-
-  const [zonaBusqueda, setZonaBusqueda] =
-    useState<FeatureCollection<Polygon, ZonaCPProperties> | null>(null)
-
-  /*  EFFECTS SEPARADOS */
-  useMapEffects(
-    modo,
-    mapLoaded,
-    drawRef,
-    mapRef,
-    initDraw,
-    zonaBusqueda
-  )
-
-  /*  GUARDAR ZONA */
-  const guardarCambios = () => {
-    if (zonaSeleccionada && drawRef.current) {
-      const features = drawRef.current.getAll().features
-      const feature = features.find(f => f.id === zonaSeleccionada.id)
-      if (feature) feature.properties = { ...feature.properties, nombre }
-    }
-    guardarCambiosZona(
-      zonaSeleccionada,
-      nombre,
-      color,
-      drawRef,
-      setZonaSeleccionada,
-      setModalZonaOpen
-    )
-  }
+    eliminarUbicacionLocal,
+    handleMapClick,
+    zonaBusqueda,
+    setZonaBusqueda,
+    guardarCambios,
+    ubicacionesEnZona,
+    buscarZona,
+    asignarZona
+  } = useVistaMapa(props)
 
   return (
     <>
@@ -198,16 +117,18 @@ export default function VistaMapa({ modo, setModo }: Props) {
         }}
       >
 
-        <button
-          onClick={() => setModalAsignarOpen(true)}
-          className="absolute top-4 right-2 z-50 bg-white px-4 py-2 rounded hover:bg-gray-100 shadow-md flex items-center gap-2 text-base"
-        >
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2">
-            <circle cx="6" cy="12" r="3" />
-            <circle cx="18" cy="12" r="3" />
-            <line x1="9" y1="12" x2="15" y2="12" />
-          </svg>
-        </button>
+        {(modo === "crearUbicacion" || modo === "crearzona") && (
+          <button
+            onClick={() => setModalAsignarOpen(true)}
+            className="absolute top-4 right-2 z-50 bg-white px-4 py-2 rounded hover:bg-gray-100 shadow-md flex items-center gap-2 text-base"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2">
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="12" r="3" />
+              <line x1="9" y1="12" x2="15" y2="12" />
+            </svg>
+          </button>
+        )}
 
         {ubicaciones.map((u) => (
           <Marker
@@ -342,9 +263,43 @@ export default function VistaMapa({ modo, setModo }: Props) {
       </Map>
 
       <BuscadorCP
-        onSelectZona={setZonaBusqueda}
+        onSelectZona={(geojson) => {
+          setZonaBusqueda(geojson)
+          setModalCPInfoOpen(true)
+        }}
         toggleSidebar={() => setSidebarOpen(prev => !prev)}
         zonaActiva={zonaBusqueda}
+      />
+
+ <ModalCPInfo
+        open={modalCPInfoOpen}
+        zona={zonaBusqueda}
+        ubicaciones={ubicacionesEnZona}
+        mapaColonias={mapaColonias}
+        estadoGeneral={estadoGeneral}
+        onCrearZona={() => {
+          if (!zonaBusqueda) return
+
+          const feature = zonaBusqueda.features[0]
+
+          const nuevaZona: ZonaGeoJSON = {
+            id: crypto.randomUUID(),
+            type: "Feature",
+            geometry: feature.geometry,
+            properties: {
+              nombre: "",
+              color: "#0080ff"
+            }
+          }
+
+          setModo("crearzona")
+          setCrearZonaDesdeCP(nuevaZona)
+          setModalCPInfoOpen(false)
+        }}
+        onCrearUbicacion={() => {
+          setModo("crearUbicacion")
+          setModalCPInfoOpen(false)
+        }}
       />
 
       <ModalZona
@@ -357,16 +312,38 @@ export default function VistaMapa({ modo, setModo }: Props) {
           if (
             zonaSeleccionada &&
             drawRef.current &&
-          (!zonaSeleccionada.properties?.id || typeof zonaSeleccionada.properties.id !== "number")
+            (!zonaSeleccionada.properties?.id || typeof zonaSeleccionada.properties.id !== "number")
           ) {
             drawRef.current.delete(zonaSeleccionada.id as string)
-    }
+          }
 
-        setZonaSeleccionada(null)
-        setModalZonaOpen(false)
-      }}
+          setZonaSeleccionada(null)
+          setModalZonaOpen(false)
+        }}
         onGuardar={guardarCambios}
-        modo={modoModalZona} 
+        modo={modoModalZona}
+      />
+
+      <ModalZona
+        open={modalZonaOpen}
+        nombre={nombre}
+        color={color}
+        onChangeNombre={setNombre}
+        onChangeColor={setColor}
+        onClose={() => {
+          if (
+            zonaSeleccionada &&
+            drawRef.current &&
+            (!zonaSeleccionada.properties?.id || typeof zonaSeleccionada.properties.id !== "number")
+          ) {
+            drawRef.current.delete(zonaSeleccionada.id as string)
+          }
+
+          setZonaSeleccionada(null)
+          setModalZonaOpen(false)
+        }}
+        onGuardar={guardarCambios}
+        modo={modoModalZona}
       />
 
       <ModalUbicacion
@@ -423,6 +400,7 @@ export default function VistaMapa({ modo, setModo }: Props) {
         onClose={() => setModalAsignarOpen(false)}
         onAsignar={asignarZona}
         onHoverUbicacion={(id) => setUbicacionActivaMapa(id)}
+        mapRef={mapRef}
       />
     </>
   )

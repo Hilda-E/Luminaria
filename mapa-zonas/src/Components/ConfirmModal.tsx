@@ -1,5 +1,5 @@
-import { useState } from "react"
 import type { Confirm } from "../Types/Delete-Confirm.type"
+import { useMovimiento } from "../Hooks/UseMoverModal"
 
 export default function ConfirmModal({
   open,
@@ -8,29 +8,7 @@ export default function ConfirmModal({
   onClose
 }: Confirm) {
 
-  const [pos, setPos] = useState({ x: 0, y: 0 })
-  const [drag, setDrag] = useState(false)
-  const [offset, setOffset] = useState({ x: 0, y: 0 })
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    setDrag(true)
-    setOffset({
-      x: e.clientX - pos.x,
-      y: e.clientY - pos.y
-    })
-  }
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!drag) return
-    setPos({
-      x: e.clientX - offset.x,
-      y: e.clientY - offset.y
-    })
-  }
-
-  const handleMouseUp = () => {
-    setDrag(false)
-  }
+  const { pos, handleMouseDown, handleMouseMove, handleMouseUp } = useMovimiento()
 
   if (!open) return null
 
@@ -42,9 +20,7 @@ export default function ConfirmModal({
     >
       <div
         className="bg-white p-6 rounded shadow w-80 absolute"
-        style={{
-          transform: `translate(${pos.x}px,${pos.y}px)`
-        }}
+        style={{ transform: `translate(${pos.x}px,${pos.y}px)` }}
       >
 
         <h2
@@ -54,9 +30,7 @@ export default function ConfirmModal({
           Edición
         </h2>
 
-        <p className="mb-4 text-justify text-xl font-medium">
-          {mensaje}
-        </p>
+        <p className="mb-4 text-justify text-xl font-medium">{mensaje}</p>
 
         <div className="flex justify-end gap-3">
           <button
