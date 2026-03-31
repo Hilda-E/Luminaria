@@ -9,24 +9,36 @@ export default function BuscadorCP({ onSelectZona, toggleSidebar, zonaActiva }: 
     selectedIndex,
     mapaColonias,
     estadoGeneral,
-    cpSinaloa,
     handleChange,
-    handleKeyDown
+    handleKeyDown,
+    clearResults,
+    clearAll
   } = useBuscadorCP()
 
   const handleSelect = (zona: ZonaCP) => {
-    if (!cpSinaloa) return
-
-    const cp = zona.properties.d_cp
-    const mismoCP = cpSinaloa.features.filter(f => f.properties.d_cp === cp)
+    const cp = String(zona.properties.d_cp)
+    const dataCP = mapaColonias[cp]
 
     const geojson: FeatureCollection<Polygon, ZonaCPProperties> = {
       type: "FeatureCollection",
-      features: mismoCP.map(f => ({ type: "Feature", geometry: f.geometry, properties: f.properties }))
+      features: [
+        {
+          type: "Feature",
+          geometry: zona.geometry,
+          properties: {
+            ...zona.properties,
+            // Agregar datos completos de mapaColonias si existen
+            d_estado: dataCP?.estado || zona.properties.d_estado,
+            D_mnpio: dataCP?.municipio || zona.properties.D_mnpio,
+            localidad: dataCP?.localidad || zona.properties.localidad,
+            colonias: dataCP?.colonias || []
+          }
+        }
+      ]
     }
 
     onSelectZona(geojson)
-    handleChange("")
+    clearResults()
   }
 
   return (
@@ -56,7 +68,7 @@ export default function BuscadorCP({ onSelectZona, toggleSidebar, zonaActiva }: 
         <button
           onClick={() => {
             onSelectZona(null)       
-            handleChange("")          
+            clearAll()          
         }}
         className="p-1 rounded hover:bg-gray-100"
           >

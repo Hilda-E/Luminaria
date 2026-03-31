@@ -11,6 +11,5 @@ export interface Props {
   }[]
   onCrearZona: () => void
   onCrearUbicacion: () => void
-  mapaColonias: Record<string, { colonias: string[], estado: string, municipio: string }>
-  estadoGeneral: string
+  mapaColonias: Record<string, { colonias: string[], estado: string, municipio: string, localidad: string }>
 }

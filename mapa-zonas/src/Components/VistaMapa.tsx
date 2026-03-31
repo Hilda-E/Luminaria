@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import Map, { Marker, Source, Layer } from "react-map-gl/mapbox"
 import type {
   ViewStateChangeEvent
@@ -30,7 +29,6 @@ export default function VistaMapa(props: Props) {
     setSidebarOpen,
     mapRef,
     drawRef,
-    mapLoaded,
     setMapLoaded,
     viewState,
     setViewState,
@@ -43,7 +41,6 @@ export default function VistaMapa(props: Props) {
     accionCancel,
     setAccionCancel,
     modoModalZona,
-    setModoModalZona,
     zonas,
     modalZonaOpen,
     setModalZonaOpen,
@@ -63,11 +60,9 @@ export default function VistaMapa(props: Props) {
     setUbicacionActivaMapa,
     modalCPInfoOpen,
     setModalCPInfoOpen,
-    crearZonaDesdeCP,
     setCrearZonaDesdeCP,
     isDraggingRef,
     mapaColonias,
-    estadoGeneral,
     ubicaciones,
     ubicacionSeleccionada,
     setUbicacionSeleccionada,
@@ -77,7 +72,6 @@ export default function VistaMapa(props: Props) {
     setModalOpen,
     modalAccionesOpen,
     setModalAccionesOpen,
-    crearProvisional,
     guardarUbicacion,
     moverUbicacion,
     eliminarUbicacionLocal,
@@ -276,7 +270,7 @@ export default function VistaMapa(props: Props) {
         zona={zonaBusqueda}
         ubicaciones={ubicacionesEnZona}
         mapaColonias={mapaColonias}
-        estadoGeneral={estadoGeneral}
+
         onCrearZona={() => {
           if (!zonaBusqueda) return
 
@@ -300,28 +294,6 @@ export default function VistaMapa(props: Props) {
           setModo("crearUbicacion")
           setModalCPInfoOpen(false)
         }}
-      />
-
-      <ModalZona
-        open={modalZonaOpen}
-        nombre={nombre}
-        color={color}
-        onChangeNombre={setNombre}
-        onChangeColor={setColor}
-        onClose={() => {
-          if (
-            zonaSeleccionada &&
-            drawRef.current &&
-            (!zonaSeleccionada.properties?.id || typeof zonaSeleccionada.properties.id !== "number")
-          ) {
-            drawRef.current.delete(zonaSeleccionada.id as string)
-          }
-
-          setZonaSeleccionada(null)
-          setModalZonaOpen(false)
-        }}
-        onGuardar={guardarCambios}
-        modo={modoModalZona}
       />
 
       <ModalZona

@@ -5,14 +5,20 @@ export function useModalCP() {
 
     const activarZona = (callback: () => void) => {
     setActivo("zona")
-    callback()
-    setTimeout(() => setActivo(null), 0)
+    try {
+        callback()
+    } finally {
+        setActivo(null)
+    }
     }
 
     const activarUbicacion = (callback: () => void) => {
     setActivo("ubicacion")
-    callback()
-    setTimeout(() => setActivo(null), 0)
+    try {
+        callback()
+    } finally {
+        setActivo(null)
+    }
     }
 
     return { activo, activarZona, activarUbicacion }

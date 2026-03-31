@@ -100,8 +100,8 @@ export default function ModalAsignarZona({
                                             })
                                         }}
                                     >
-                                        <p className="font-medium text-lg text-gray-800 break-words">{u.nombre}</p>
-                                        <p className="text-sm text-gray-500 mt-1 break-words">{u.descripcion}</p>
+                                        <p className="font-medium text-lg text-gray-800 break-word">{u.nombre}</p>
+                                        <p className="text-sm text-gray-500 mt-1 break-word">{u.descripcion}</p>
                                         <p className="text-xs text-gray-400 mt-1">
                                             Zona actual: {u.zona?.nombre ?? "Sin asignar"}
                                         </p>
@@ -112,7 +112,7 @@ export default function ModalAsignarZona({
 
                         {ubicacionSeleccionada && (
                             <div>
-                                <p className="mb-2 text-lg font-semibold text-gray-800 break-words">
+                                <p className="mb-2 text-lg font-semibold text-gray-800 break-word">
                                     {ubicacionSeleccionada.nombre}
                                 </p>
 
